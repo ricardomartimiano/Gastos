@@ -1,1 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>Controle de Gastos</title>
+
+<style>
+
+/*CSS*/
+
+:root{
+  --bg:#0f172a;
+  --surface:#1e293b;
+  --ink:#f8fafc;
+  --muted:#94a3b8;
+  --line:#334155;
+
+  --accent:#16a34a;
+  --accent-ink:#ffffff;
+  --danger:#ef4444;
+
+  --c1:#16a34a;
+  --c2:#f59e0b;
+  --c3:#3b82f6;
+  --c4:#8b5cf6;
+  --c5:#ef4444;
+  --c6:#64748b;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+
+  background:
+    radial-gradient(
+      circle at top left,
+      #1e40af 0%,
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      #059669 0%,
+      transparent 35%
+    ),
+    #0f172a;
+
+  color:var(--ink);
+  font-family:"Segoe UI",sans-serif;
+}
+
+#loginScreen{
+  position:fixed;
+  inset:0;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.login-box{
+  width:100%;
+  max-width:420px;
+
+  background:#1e293b;
+  border:1px solid #334155;
+
+  border-radius:18px;
+
+  padding:30px;
+
+  box-shadow:
+    0 15px 35px rgba(0,0,0,.45);
+}
+
+.login-box h1{
+  text-align:center;
+  color:white;
+  margin-bottom:25px;
+}
+
+.login-box input{
+  width:100%;
+  padding:12px;
+
+  margin-bottom:12px;
+
+  background:#0f172a;
+  color:white;
+
+  border:1px solid #334155;
+  border-radius:10px;
+}
+
+.login-box input::placeholder{
+  color:#94a3b8;
+}
+
+.login-box button{
+  width:100%;
+  padding:12px;
+
+  border:none;
+  border-radius:10px;
+
+  background:#16a34a;
+  color:white;
+
+  font-weight:600;
+  cursor:pointer;
+
+  transition:.3s;
+}
+
+.login-box button:hover{
+  background:#22c55e;
+}
+
+#msgLogin{
+  color:#ef4444;
+  text-align:center;
+  margin-top:12px;
+}
+
+main{
+  max-width:1000px;
+  margin:auto;
+  padding:20px;
+}
+
+.topo{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+h1,h2,label{
+  color:white;
+}
+
+p{
+  color:#cbd5e1;
+}
+
+.panel{
+  background:#1e293b;
+  border:1px solid #334155;
+
+  border-radius:12px;
+
+  padding:16px;
+
+  margin-bottom:15px;
+
+  box-shadow:
+    0 8px 20px rgba(0,0,0,.25);
+}
+
+.total{
+  font-size:2rem;
+  font-weight:bold;
+  color:#22c55e;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+@media(max-width:768px){
+  .grid{
+    grid-template-columns:1fr;
+  }
+}
+
+input,
+select{
+  width:100%;
+  padding:10px;
+
+  margin-top:5px;
+  margin-bottom:10px;
+
+  background:#0f172a;
+  color:white;
+
+  border:1px solid #334155;
+  border-radius:8px;
+}
+
+button.primary{
+  width:100%;
+  padding:12px;
+
+  background:#16a34a;
+  color:white;
+
+  border:none;
+  border-radius:8px;
+
+  cursor:pointer;
+  font-weight:600;
+}
+
+button.primary:hover{
+  background:#22c55e;
+}
+
+.sair{
+  background:#ef4444;
+  color:white;
+
+  border:none;
+
+  padding:10px 15px;
+  border-radius:8px;
+
+  cursor:pointer;
+}
+
+.track{
+  height:10px;
+  background:#0f172a;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.fill{
+  height:100%;
+}
+
+.meta{
+  color:#94a3b8;
+}
+
+ul{
+  list-style:none;
+  padding:0;
+}
+
+li{
+  padding:12px 0;
+  border-bottom:1px solid #334155;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.del{
+  color:#ef4444;
+  background:none;
+  border:none;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="loginScreen">
+
+  <div class="login-box">
+
+    <h1>Controle de Gastos</h1>
+
+    <input
+      type="email"
+      id="email"
+      placeholder="Digite seu e-mail">
+
+    <input
+      type="password"
+      id="senha"
+      placeholder="Digite sua senha">
+
+    <button id="btnLogin">
+      Entrar
+    </button>
+
+    <p id="msgLogin"></p>
+
+  </div>
+
+</div>
+
+<!-- APP -->
+
+<div id="app" style="display:none;">
+
+<main>
+
+<div class="topo">
+
+<div>
+<h1>Controle de Gastos</h1>
+<p>Registre suas despesas mensais.</p>
+</div>
+
+<button class="sair" onclick="logout()">
+Sair
+</button>
+
+</div>
+
+<div class="panel">
+
+<label>Mês</label>
+<input type="month" id="mes">
+
+<div class="total">
+<span id="total">R$ 0,00</span>
+</div>
+
+</div>
+
+<div class="grid">
+
+<div class="panel">
+
+<h2>Novo Gasto</h2>
+
+<label>Descrição</label>
+<input id="desc">
+
+<label>Valor</label>
+<input
+id="valor"
+type="number"
+min="0"
+step="0.01">
+
+<label>Data</label>
+<input
+id="data"
+type="date">
+
+<label>Categoria</label>
+<select id="cat">
+
+<option>Alimentação</option>
+<option>Moradia</option>
+<option>Transporte</option>
+<option>Saúde</option>
+<option>Lazer</option>
+<option>Outros</option>
+
+</select>
+
+<button class="primary" id="add">
+Adicionar Gasto
+</button>
+
+<p id="erro" style="color:red;"></p>
+
+</div>
+
+<div class="panel">
+
+<h2>Gastos por Categoria</h2>
+
+<div id="cats"></div>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Gastos do Mês</h2>
+
+<ul id="lista"></ul>
+
+</div>
+
+</main>
+
+</div>
+
+<script>
+
+/* LOGIN */
+
+function mostrarSistema(){
+
+  loginScreen.style.display="none";
+  app.style.display="block";
+
+}
+
+function logout(){
+
+  localStorage.removeItem("usuarioLogado");
+
+  loginScreen.style.display="flex";
+  app.style.display="none";
+
+}
+
+btnLogin.addEventListener("click",()=>{
+
+  const email=emailInput.value.trim();
+  const senha=senhaInput.value.trim();
+
+});
+
+const emailInput=document.getElementById("email");
+const senhaInput=document.getElementById("senha");
+
+btnLogin.onclick=()=>{
+
+  if(
+    !emailInput.value.trim() ||
+    !senhaInput.value.trim()
+  ){
+
+    msgLogin.textContent=
+    "Preencha e-mail e senha.";
+
+    return;
+  }
+
+  localStorage.setItem(
+    "usuarioLogado",
+    emailInput.value
+  );
+
+  mostrarSistema();
+
+};
+
+window.onload=()=>{
+
+  if(
+    localStorage.getItem(
+      "usuarioLogado"
+    )
+  ){
+    mostrarSistema();
+  }
+};
+
+/* GASTOS */
+
+const CATS=[
+"Alimentação",
+"Moradia",
+"Transporte",
+"Saúde",
+"Lazer",
+"Outros"
+];
+
+const CORES=[
+"var(--c1)",
+"var(--c2)",
+"var(--c3)",
+"var(--c4)",
+"var(--c5)",
+"var(--c6)"
+];
+
+const KEY="controle-gastos";
+
+let gastos=
+JSON.parse(
+localStorage.getItem(KEY)
+)||[];
+
+const hoje=
+new Date()
+.toISOString()
+.slice(0,10);
+
+data.value=hoje;
+mes.value=hoje.slice(0,7);
+
+function salvar(){
+
+ localStorage.setItem(
+   KEY,
+   JSON.stringify(gastos)
+ );
+
+}
+
+function moeda(v){
+
+ return v.toLocaleString(
+   "pt-BR",
+   {
+    style:"currency",
+    currency:"BRL"
+   }
+ );
+
+}
+
+function render(){
+
+ const filtro=mes.value;
+
+ const listaMes=
+ gastos.filter(
+  g=>g.data.startsWith(filtro)
+ );
+
+ const total=
+ listaMes.reduce(
+ (s,g)=>s+g.valor,
+ 0
+ );
+
+ document
+ .getElementById("total")
+ .textContent=
+ moeda(total);
+
+ cats.innerHTML="";
+
+ CATS.forEach((cat,i)=>{
+
+   const valor=
+   listaMes
+   .filter(
+   g=>g.cat===cat
+   )
+   .reduce(
+   (s,g)=>s+g.valor,
+   0
+   );
+
+   if(!valor) return;
+
+   const perc=
+   (valor / total)*100;
+
+   cats.innerHTML += `
+   <div class="bar">
+
+   <div>
+   ${cat} -
+   ${moeda(valor)}
+   </div>
+
+   <div class="track">
+   <div
+   class="fill"
+   style="
+   width:${perc}%;
+   background:${CORES[i]}
+   ">
+   </div>
+   </div>
+
+   </div>
+   `;
+ });
+
+ lista.innerHTML="";
+
+ listaMes.forEach(g=>{
+
+   lista.innerHTML += `
+   <li>
+
+   <div>
+
+   <strong>
+   ${g.desc}
+   </strong>
+
+   <div class="meta">
+   ${g.data}
+   •
+   ${g.cat}
+   </div>
+
+   </div>
+
+   <div>
+
+   ${moeda(g.valor)}
+
+   <button
+   class="del"
+   onclick="apagar(${g.id})">
+
+   Excluir
+
+   </button>
+
+   </div>
+
+   </li>
+   `;
+ });
+
+}
+
+function apagar(id){
+
+ gastos=
+ gastos.filter(
+ g=>g.id!==id
+ );
+
+ salvar();
+ render();
+
+}
+
+add.onclick=()=>{
+
+ const descricao=
+ desc.value.trim();
+
+ const valor=
+ parseFloat(
+ valorInput.value
+ );
+
+ const dataValor=
+ data.value;
+
+ if(
+ !descricao ||
+ !(valor>0) ||
+ !dataValor
+ ){
+
+   erro.textContent=
+   "Preencha todos os campos.";
+
+   return;
+ }
+
+ gastos.push({
+
+   id:Date.now(),
+   desc:descricao,
+   valor,
+   data:dataValor,
+   cat:cat.value
+
+ });
+
+ desc.value="";
+ valorInput.value="";
+
+ salvar();
+ render();
+
+};
+
+const valorInput=
+document.getElementById("valor");
+
+mes.onchange=render;
+
+render();
+
+</script>
+
+</body>
+</html>
