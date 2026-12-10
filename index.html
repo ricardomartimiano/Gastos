@@ -272,32 +272,94 @@ li{
 
 <body>
 
-<!-- LOGIN -->
+<script type="module">
 
-<div id="loginScreen">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 
-  <div class="login-box">
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
-    <h1>Controle de Gastos</h1>
+const firebaseConfig = {
+  apiKey: "SUA_API_KEY",
+  authDomain: "gastos-abc7b.firebaseapp.com",
+  projectId: "gastos-abc7b",
+  storageBucket: "gastos-abc7b.firebasestorage.app",
+  messagingSenderId: "1124695316191",
+  appId: "1:124695316191:web:4cab37b3126789521a0b6a"
+};
 
-    <input
-      type="email"
-      id="email"
-      placeholder="Digite seu e-mail">
+const firebaseApp = initializeApp(firebaseConfig);
 
-    <input
-      type="password"
-      id="senha"
-      placeholder="Digite sua senha">
+const auth = getAuth(firebaseApp);
 
-    <button id="btnLogin">
-      Entrar
-    </button>
+const provider = new GoogleAuthProvider();
 
-    <p id="msgLogin"></p>
+window.loginGoogle = async () => {
 
-  </div>
+  try {
 
+    await signInWithPopup(
+      auth,
+      provider
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    alert(
+      "Erro ao entrar com Google"
+    );
+  }
+};
+
+window.logout = async () => {
+
+  await signOut(auth);
+
+};
+
+onAuthStateChanged(auth, (user) => {
+
+  if(user){
+
+    document.getElementById(
+      "loginScreen"
+    ).style.display = "none";
+
+    document.getElementById(
+      "app"
+    ).style.display = "block";
+
+  }else{
+
+    document.getElementById(
+      "loginScreen"
+    ).style.display = "flex";
+
+    document.getElementById(
+      "app"
+    ).style.display = "none";
+
+  }
+
+});
+...
+    
+<button
+  class="primary"
+  onclick="loginGoogle()">
+
+  Entrar com Google
+
+</button>
+
+<p id="msgLogin"></p>
 </div>
 
 <!-- APP -->
